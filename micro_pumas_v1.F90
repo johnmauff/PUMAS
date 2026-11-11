@@ -4414,13 +4414,17 @@ end if
         else
            dum=0._r8
         end if
+        ! 1000/0.1 is folded into one constant (1.e4) so the ice term has a
+        ! single division: nvfortran merges the divisions of
+        ! x/icldm*1000/0.1 on the CPU but not on the GPU, which made the
+        ! reflectivity differ between them.
         if (qi(i,k).ge.qsmall) then
-           dum1=(qi(i,k)*rho(i,k)/icldm(i,k)*1000._r8/0.1_r8)**(1._r8/0.63_r8)*icldm(i,k)/precip_frac(i,k)
+           dum1=(qi(i,k)*rho(i,k)*1.e4_r8/icldm(i,k))**(1._r8/0.63_r8)*icldm(i,k)/precip_frac(i,k)
         else
            dum1=0._r8
         end if
         if (qsout(i,k).ge.qsmall) then
-           dum1=dum1+(qsout(i,k)*rho(i,k)*1000._r8/0.1_r8)**(1._r8/0.63_r8)
+           dum1=dum1+(qsout(i,k)*rho(i,k)*1.e4_r8)**(1._r8/0.63_r8)
         end if
         refl(i,k)=dum+dum1
 
