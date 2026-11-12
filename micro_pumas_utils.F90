@@ -288,7 +288,9 @@ real(r8) :: gamma_2bs_plus2
 
 !$acc declare create (rv,cpp,tmelt,xxlv,xxls,gamma_bs_plus3,   &
 !$acc                 gamma_half_br_plus5,gamma_half_bs_plus5, &
-!$acc                 gamma_2bs_plus2)
+!$acc                 gamma_2bs_plus2,mg_liq_props,mg_ice_props, &
+!$acc                 mg_rain_props,mg_snow_props,mg_graupel_props, &
+!$acc                 mg_hail_props)
 
 !=========================================================
 ! Utilities that are cheaper if the compiler knows that
@@ -389,7 +391,9 @@ subroutine micro_pumas_utils_init( kind, rair, rh2o, cpair, tmelt_in, latvap, &
 
   !$acc update device (rv,cpp,tmelt,xxlv,xxls,gamma_bs_plus3,   &
   !$acc                gamma_half_br_plus5,gamma_half_bs_plus5, &
-  !$acc                gamma_2bs_plus2)
+  !$acc                gamma_2bs_plus2,mg_liq_props,mg_ice_props, &
+  !$acc                mg_rain_props,mg_snow_props,mg_graupel_props, &
+  !$acc                mg_hail_props)
 
 end subroutine micro_pumas_utils_init
 
