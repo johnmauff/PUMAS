@@ -271,7 +271,7 @@ contains
     !External dependencies:
     use micro_pumas_v1,    only: micro_pumas_tend
     use micro_pumas_diags, only: proc_rates_type, proc_rates_device_create, &
-                                 proc_rates_device_delete
+                                 proc_rates_device_copyout
     use pumas_kinds,       only: pumas_r8=>kind_r8
     use pumas_stochastic_collect_tau, only: ncd
 
@@ -524,11 +524,11 @@ contains
     !REMOVECAM_END
 
     ! Keep the process rates on the GPU for the call: micro_pumas_tend's data
-    ! region then finds them present and copies nothing back to the host;
-    ! the device copies are deleted right after it. Nothing in CAM-SIMA reads
-    ! the process rates yet, so the host copies are left unset. A host reader
-    ! would need them copied back (!$acc update self) before the delete.
-    ! A no-op without OpenACC.
+    ! region then finds them present and moves nothing itself. Right after
+    ! it, proc_rates_device_copyout copies them back to the host, where
+    ! pumas_downstream_exports (vtrmc -> wsedl) and the timestep_final
+    ! history output read them; without the copy those host arrays stay
+    ! uninitialized. A no-op without OpenACC.
     call proc_rates_device_create(micro_proc_rates_out)
 
     !Call main PUMAS run routine:
@@ -585,7 +585,7 @@ contains
         pumas_effi_external,          pumas_rain_evap_out,                     &
         pumas_frzimm,                 pumas_frzcnt,           pumas_frzdep           )
 
-    call proc_rates_device_delete(micro_proc_rates_out)
+    call proc_rates_device_copyout(micro_proc_rates_out)
 
      !---------------------------
 

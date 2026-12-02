@@ -802,11 +802,10 @@ contains
    !--------------------------------------------------------------
    ! Create device copies of the proc_rates DDT and of each of its
    ! allocated components, attached to the device parent, so that
-   ! micro_pumas_tend's data region finds them present and copies
-   ! nothing back to the host. Call after proc_rates_allocate. The
-   ! host copies are then not updated by micro_pumas_tend; a host
-   ! reader must update them itself (!$acc update self). A no-op
-   ! without OpenACC.
+   ! micro_pumas_tend's data region finds them present and moves
+   ! nothing itself. Call after proc_rates_allocate; pair with
+   ! proc_rates_device_copyout, which copies the results back to the
+   ! host. A no-op without OpenACC.
    !--------------------------------------------------------------
 
       type(proc_rates_type), intent(inout) :: pr
@@ -1172,375 +1171,377 @@ contains
 
    end subroutine proc_rates_device_create
 
-   subroutine proc_rates_device_delete(pr)
+   subroutine proc_rates_device_copyout(pr)
    !--------------------------------------------------------------
-   ! Delete the device copies made by proc_rates_device_create
-   ! (components first, then the parent). Call before
-   ! proc_rates_deallocate. Nothing is copied back to the host.
-   ! A no-op without OpenACC.
+   ! Copy each component made by proc_rates_device_create back to the
+   ! host and delete its device copy, then delete the device parent
+   ! (delete, not copyout: the host DDT keeps its own descriptors).
+   ! Host readers (pumas_downstream_exports, the timestep_final history
+   ! output) need the computed values. Call before
+   ! proc_rates_deallocate. A no-op without OpenACC.
    !--------------------------------------------------------------
 
       type(proc_rates_type), intent(inout) :: pr
 
       if (allocated(pr%prodsnow)) then
-         !$acc exit data delete(pr%prodsnow)
+         !$acc exit data copyout(pr%prodsnow)
       end if
       if (allocated(pr%evapsnow)) then
-         !$acc exit data delete(pr%evapsnow)
+         !$acc exit data copyout(pr%evapsnow)
       end if
       if (allocated(pr%qcsevap)) then
-         !$acc exit data delete(pr%qcsevap)
+         !$acc exit data copyout(pr%qcsevap)
       end if
       if (allocated(pr%qisevap)) then
-         !$acc exit data delete(pr%qisevap)
+         !$acc exit data copyout(pr%qisevap)
       end if
       if (allocated(pr%qvres)) then
-         !$acc exit data delete(pr%qvres)
+         !$acc exit data copyout(pr%qvres)
       end if
       if (allocated(pr%cmeitot)) then
-         !$acc exit data delete(pr%cmeitot)
+         !$acc exit data copyout(pr%cmeitot)
       end if
       if (allocated(pr%vtrmc)) then
-         !$acc exit data delete(pr%vtrmc)
+         !$acc exit data copyout(pr%vtrmc)
       end if
       if (allocated(pr%vtrmi)) then
-         !$acc exit data delete(pr%vtrmi)
+         !$acc exit data copyout(pr%vtrmi)
       end if
       if (allocated(pr%umr)) then
-         !$acc exit data delete(pr%umr)
+         !$acc exit data copyout(pr%umr)
       end if
       if (allocated(pr%ums)) then
-         !$acc exit data delete(pr%ums)
+         !$acc exit data copyout(pr%ums)
       end if
       if (allocated(pr%umg)) then
-         !$acc exit data delete(pr%umg)
+         !$acc exit data copyout(pr%umg)
       end if
       if (allocated(pr%qgsedten)) then
-         !$acc exit data delete(pr%qgsedten)
+         !$acc exit data copyout(pr%qgsedten)
       end if
       if (allocated(pr%qcsedten)) then
-         !$acc exit data delete(pr%qcsedten)
+         !$acc exit data copyout(pr%qcsedten)
       end if
       if (allocated(pr%qisedten)) then
-         !$acc exit data delete(pr%qisedten)
+         !$acc exit data copyout(pr%qisedten)
       end if
       if (allocated(pr%qrsedten)) then
-         !$acc exit data delete(pr%qrsedten)
+         !$acc exit data copyout(pr%qrsedten)
       end if
       if (allocated(pr%qssedten)) then
-         !$acc exit data delete(pr%qssedten)
+         !$acc exit data copyout(pr%qssedten)
       end if
       if (allocated(pr%pratot)) then
-         !$acc exit data delete(pr%pratot)
+         !$acc exit data copyout(pr%pratot)
       end if
       if (allocated(pr%prctot)) then
-         !$acc exit data delete(pr%prctot)
+         !$acc exit data copyout(pr%prctot)
       end if
       if (allocated(pr%mnuccctot)) then
-         !$acc exit data delete(pr%mnuccctot)
+         !$acc exit data copyout(pr%mnuccctot)
       end if
       if (allocated(pr%mnuccttot)) then
-         !$acc exit data delete(pr%mnuccttot)
+         !$acc exit data copyout(pr%mnuccttot)
       end if
       if (allocated(pr%msacwitot)) then
-         !$acc exit data delete(pr%msacwitot)
+         !$acc exit data copyout(pr%msacwitot)
       end if
       if (allocated(pr%psacwstot)) then
-         !$acc exit data delete(pr%psacwstot)
+         !$acc exit data copyout(pr%psacwstot)
       end if
       if (allocated(pr%bergstot)) then
-         !$acc exit data delete(pr%bergstot)
+         !$acc exit data copyout(pr%bergstot)
       end if
       if (allocated(pr%vapdepstot)) then
-         !$acc exit data delete(pr%vapdepstot)
+         !$acc exit data copyout(pr%vapdepstot)
       end if
       if (allocated(pr%bergtot)) then
-         !$acc exit data delete(pr%bergtot)
+         !$acc exit data copyout(pr%bergtot)
       end if
       if (allocated(pr%melttot)) then
-         !$acc exit data delete(pr%melttot)
+         !$acc exit data copyout(pr%melttot)
       end if
       if (allocated(pr%meltstot)) then
-         !$acc exit data delete(pr%meltstot)
+         !$acc exit data copyout(pr%meltstot)
       end if
       if (allocated(pr%meltgtot)) then
-         !$acc exit data delete(pr%meltgtot)
+         !$acc exit data copyout(pr%meltgtot)
       end if
       if (allocated(pr%homotot)) then
-         !$acc exit data delete(pr%homotot)
+         !$acc exit data copyout(pr%homotot)
       end if
       if (allocated(pr%qcrestot)) then
-         !$acc exit data delete(pr%qcrestot)
+         !$acc exit data copyout(pr%qcrestot)
       end if
       if (allocated(pr%prcitot)) then
-         !$acc exit data delete(pr%prcitot)
+         !$acc exit data copyout(pr%prcitot)
       end if
       if (allocated(pr%praitot)) then
-         !$acc exit data delete(pr%praitot)
+         !$acc exit data copyout(pr%praitot)
       end if
       if (allocated(pr%qirestot)) then
-         !$acc exit data delete(pr%qirestot)
+         !$acc exit data copyout(pr%qirestot)
       end if
       if (allocated(pr%mnuccrtot)) then
-         !$acc exit data delete(pr%mnuccrtot)
+         !$acc exit data copyout(pr%mnuccrtot)
       end if
       if (allocated(pr%mnudeptot)) then
-         !$acc exit data delete(pr%mnudeptot)
+         !$acc exit data copyout(pr%mnudeptot)
       end if
       if (allocated(pr%mnuccritot)) then
-         !$acc exit data delete(pr%mnuccritot)
+         !$acc exit data copyout(pr%mnuccritot)
       end if
       if (allocated(pr%pracstot)) then
-         !$acc exit data delete(pr%pracstot)
+         !$acc exit data copyout(pr%pracstot)
       end if
       if (allocated(pr%meltsdttot)) then
-         !$acc exit data delete(pr%meltsdttot)
+         !$acc exit data copyout(pr%meltsdttot)
       end if
       if (allocated(pr%frzrdttot)) then
-         !$acc exit data delete(pr%frzrdttot)
+         !$acc exit data copyout(pr%frzrdttot)
       end if
       if (allocated(pr%mnuccdtot)) then
-         !$acc exit data delete(pr%mnuccdtot)
+         !$acc exit data copyout(pr%mnuccdtot)
       end if
       if (allocated(pr%pracgtot)) then
-         !$acc exit data delete(pr%pracgtot)
+         !$acc exit data copyout(pr%pracgtot)
       end if
       if (allocated(pr%psacwgtot)) then
-         !$acc exit data delete(pr%psacwgtot)
+         !$acc exit data copyout(pr%psacwgtot)
       end if
       if (allocated(pr%pgsacwtot)) then
-         !$acc exit data delete(pr%pgsacwtot)
+         !$acc exit data copyout(pr%pgsacwtot)
       end if
       if (allocated(pr%pgracstot)) then
-         !$acc exit data delete(pr%pgracstot)
+         !$acc exit data copyout(pr%pgracstot)
       end if
       if (allocated(pr%prdgtot)) then
-         !$acc exit data delete(pr%prdgtot)
+         !$acc exit data copyout(pr%prdgtot)
       end if
       if (allocated(pr%qmultgtot)) then
-         !$acc exit data delete(pr%qmultgtot)
+         !$acc exit data copyout(pr%qmultgtot)
       end if
       if (allocated(pr%qmultrgtot)) then
-         !$acc exit data delete(pr%qmultrgtot)
+         !$acc exit data copyout(pr%qmultrgtot)
       end if
       if (allocated(pr%psacrtot)) then
-         !$acc exit data delete(pr%psacrtot)
+         !$acc exit data copyout(pr%psacrtot)
       end if
       if (allocated(pr%npracgtot)) then
-         !$acc exit data delete(pr%npracgtot)
+         !$acc exit data copyout(pr%npracgtot)
       end if
       if (allocated(pr%nscngtot)) then
-         !$acc exit data delete(pr%nscngtot)
+         !$acc exit data copyout(pr%nscngtot)
       end if
       if (allocated(pr%ngracstot)) then
-         !$acc exit data delete(pr%ngracstot)
+         !$acc exit data copyout(pr%ngracstot)
       end if
       if (allocated(pr%nmultgtot)) then
-         !$acc exit data delete(pr%nmultgtot)
+         !$acc exit data copyout(pr%nmultgtot)
       end if
       if (allocated(pr%nmultrgtot)) then
-         !$acc exit data delete(pr%nmultrgtot)
+         !$acc exit data copyout(pr%nmultrgtot)
       end if
       if (allocated(pr%npsacwgtot)) then
-         !$acc exit data delete(pr%npsacwgtot)
+         !$acc exit data copyout(pr%npsacwgtot)
       end if
       if (allocated(pr%nnuccctot)) then
-         !$acc exit data delete(pr%nnuccctot)
+         !$acc exit data copyout(pr%nnuccctot)
       end if
       if (allocated(pr%nnuccttot)) then
-         !$acc exit data delete(pr%nnuccttot)
+         !$acc exit data copyout(pr%nnuccttot)
       end if
       if (allocated(pr%nnuccdtot)) then
-         !$acc exit data delete(pr%nnuccdtot)
+         !$acc exit data copyout(pr%nnuccdtot)
       end if
       if (allocated(pr%nnudeptot)) then
-         !$acc exit data delete(pr%nnudeptot)
+         !$acc exit data copyout(pr%nnudeptot)
       end if
       if (allocated(pr%nhomotot)) then
-         !$acc exit data delete(pr%nhomotot)
+         !$acc exit data copyout(pr%nhomotot)
       end if
       if (allocated(pr%nnuccrtot)) then
-         !$acc exit data delete(pr%nnuccrtot)
+         !$acc exit data copyout(pr%nnuccrtot)
       end if
       if (allocated(pr%nnuccritot)) then
-         !$acc exit data delete(pr%nnuccritot)
+         !$acc exit data copyout(pr%nnuccritot)
       end if
       if (allocated(pr%nsacwitot)) then
-         !$acc exit data delete(pr%nsacwitot)
+         !$acc exit data copyout(pr%nsacwitot)
       end if
       if (allocated(pr%npratot)) then
-         !$acc exit data delete(pr%npratot)
+         !$acc exit data copyout(pr%npratot)
       end if
       if (allocated(pr%npsacwstot)) then
-         !$acc exit data delete(pr%npsacwstot)
+         !$acc exit data copyout(pr%npsacwstot)
       end if
       if (allocated(pr%npraitot)) then
-         !$acc exit data delete(pr%npraitot)
+         !$acc exit data copyout(pr%npraitot)
       end if
       if (allocated(pr%npracstot)) then
-         !$acc exit data delete(pr%npracstot)
+         !$acc exit data copyout(pr%npracstot)
       end if
       if (allocated(pr%nprctot)) then
-         !$acc exit data delete(pr%nprctot)
+         !$acc exit data copyout(pr%nprctot)
       end if
       if (allocated(pr%nprcitot)) then
-         !$acc exit data delete(pr%nprcitot)
+         !$acc exit data copyout(pr%nprcitot)
       end if
       if (allocated(pr%ncsedten)) then
-         !$acc exit data delete(pr%ncsedten)
+         !$acc exit data copyout(pr%ncsedten)
       end if
       if (allocated(pr%nisedten)) then
-         !$acc exit data delete(pr%nisedten)
+         !$acc exit data copyout(pr%nisedten)
       end if
       if (allocated(pr%nrsedten)) then
-         !$acc exit data delete(pr%nrsedten)
+         !$acc exit data copyout(pr%nrsedten)
       end if
       if (allocated(pr%nssedten)) then
-         !$acc exit data delete(pr%nssedten)
+         !$acc exit data copyout(pr%nssedten)
       end if
       if (allocated(pr%ngsedten)) then
-         !$acc exit data delete(pr%ngsedten)
+         !$acc exit data copyout(pr%ngsedten)
       end if
       if (allocated(pr%nmelttot)) then
-         !$acc exit data delete(pr%nmelttot)
+         !$acc exit data copyout(pr%nmelttot)
       end if
       if (allocated(pr%nmeltstot)) then
-         !$acc exit data delete(pr%nmeltstot)
+         !$acc exit data copyout(pr%nmeltstot)
       end if
       if (allocated(pr%nmeltgtot)) then
-         !$acc exit data delete(pr%nmeltgtot)
+         !$acc exit data copyout(pr%nmeltgtot)
       end if
       if (allocated(pr%nraggtot)) then
-         !$acc exit data delete(pr%nraggtot)
+         !$acc exit data copyout(pr%nraggtot)
       end if
       if (allocated(pr%pgam_out)) then
-         !$acc exit data delete(pr%pgam_out)
+         !$acc exit data copyout(pr%pgam_out)
       end if
       if (allocated(pr%lamc_out)) then
-         !$acc exit data delete(pr%lamc_out)
+         !$acc exit data copyout(pr%lamc_out)
       end if
       if (allocated(pr%lamr_out)) then
-         !$acc exit data delete(pr%lamr_out)
+         !$acc exit data copyout(pr%lamr_out)
       end if
       if (allocated(pr%n0r_out)) then
-         !$acc exit data delete(pr%n0r_out)
+         !$acc exit data copyout(pr%n0r_out)
       end if
       if (allocated(pr%scale_qc)) then
-         !$acc exit data delete(pr%scale_qc)
+         !$acc exit data copyout(pr%scale_qc)
       end if
       if (allocated(pr%scale_nc)) then
-         !$acc exit data delete(pr%scale_nc)
+         !$acc exit data copyout(pr%scale_nc)
       end if
       if (allocated(pr%scale_qr)) then
-         !$acc exit data delete(pr%scale_qr)
+         !$acc exit data copyout(pr%scale_qr)
       end if
       if (allocated(pr%scale_nr)) then
-         !$acc exit data delete(pr%scale_nr)
+         !$acc exit data copyout(pr%scale_nr)
       end if
       if (allocated(pr%amk_c)) then
-         !$acc exit data delete(pr%amk_c)
+         !$acc exit data copyout(pr%amk_c)
       end if
       if (allocated(pr%ank_c)) then
-         !$acc exit data delete(pr%ank_c)
+         !$acc exit data copyout(pr%ank_c)
       end if
       if (allocated(pr%amk_r)) then
-         !$acc exit data delete(pr%amk_r)
+         !$acc exit data copyout(pr%amk_r)
       end if
       if (allocated(pr%ank_r)) then
-         !$acc exit data delete(pr%ank_r)
+         !$acc exit data copyout(pr%ank_r)
       end if
       if (allocated(pr%amk)) then
-         !$acc exit data delete(pr%amk)
+         !$acc exit data copyout(pr%amk)
       end if
       if (allocated(pr%ank)) then
-         !$acc exit data delete(pr%ank)
+         !$acc exit data copyout(pr%ank)
       end if
       if (allocated(pr%amk_out)) then
-         !$acc exit data delete(pr%amk_out)
+         !$acc exit data copyout(pr%amk_out)
       end if
       if (allocated(pr%ank_out)) then
-         !$acc exit data delete(pr%ank_out)
+         !$acc exit data copyout(pr%ank_out)
       end if
       if (allocated(pr%qc_out_TAU)) then
-         !$acc exit data delete(pr%qc_out_TAU)
+         !$acc exit data copyout(pr%qc_out_TAU)
       end if
       if (allocated(pr%nc_out_TAU)) then
-         !$acc exit data delete(pr%nc_out_TAU)
+         !$acc exit data copyout(pr%nc_out_TAU)
       end if
       if (allocated(pr%qr_out_TAU)) then
-         !$acc exit data delete(pr%qr_out_TAU)
+         !$acc exit data copyout(pr%qr_out_TAU)
       end if
       if (allocated(pr%nr_out_TAU)) then
-         !$acc exit data delete(pr%nr_out_TAU)
+         !$acc exit data copyout(pr%nr_out_TAU)
       end if
       if (allocated(pr%qc_in_TAU)) then
-         !$acc exit data delete(pr%qc_in_TAU)
+         !$acc exit data copyout(pr%qc_in_TAU)
       end if
       if (allocated(pr%nc_in_TAU)) then
-         !$acc exit data delete(pr%nc_in_TAU)
+         !$acc exit data copyout(pr%nc_in_TAU)
       end if
       if (allocated(pr%qr_in_TAU)) then
-         !$acc exit data delete(pr%qr_in_TAU)
+         !$acc exit data copyout(pr%qr_in_TAU)
       end if
       if (allocated(pr%nr_in_TAU)) then
-         !$acc exit data delete(pr%nr_in_TAU)
+         !$acc exit data copyout(pr%nr_in_TAU)
       end if
       if (allocated(pr%qctend_KK2000)) then
-         !$acc exit data delete(pr%qctend_KK2000)
+         !$acc exit data copyout(pr%qctend_KK2000)
       end if
       if (allocated(pr%nctend_KK2000)) then
-         !$acc exit data delete(pr%nctend_KK2000)
+         !$acc exit data copyout(pr%nctend_KK2000)
       end if
       if (allocated(pr%qrtend_KK2000)) then
-         !$acc exit data delete(pr%qrtend_KK2000)
+         !$acc exit data copyout(pr%qrtend_KK2000)
       end if
       if (allocated(pr%nrtend_KK2000)) then
-         !$acc exit data delete(pr%nrtend_KK2000)
+         !$acc exit data copyout(pr%nrtend_KK2000)
       end if
       if (allocated(pr%qctend_SB2001)) then
-         !$acc exit data delete(pr%qctend_SB2001)
+         !$acc exit data copyout(pr%qctend_SB2001)
       end if
       if (allocated(pr%nctend_SB2001)) then
-         !$acc exit data delete(pr%nctend_SB2001)
+         !$acc exit data copyout(pr%nctend_SB2001)
       end if
       if (allocated(pr%qrtend_SB2001)) then
-         !$acc exit data delete(pr%qrtend_SB2001)
+         !$acc exit data copyout(pr%qrtend_SB2001)
       end if
       if (allocated(pr%nrtend_SB2001)) then
-         !$acc exit data delete(pr%nrtend_SB2001)
+         !$acc exit data copyout(pr%nrtend_SB2001)
       end if
       if (allocated(pr%qctend_TAU)) then
-         !$acc exit data delete(pr%qctend_TAU)
+         !$acc exit data copyout(pr%qctend_TAU)
       end if
       if (allocated(pr%nctend_TAU)) then
-         !$acc exit data delete(pr%nctend_TAU)
+         !$acc exit data copyout(pr%nctend_TAU)
       end if
       if (allocated(pr%qrtend_TAU)) then
-         !$acc exit data delete(pr%qrtend_TAU)
+         !$acc exit data copyout(pr%qrtend_TAU)
       end if
       if (allocated(pr%nrtend_TAU)) then
-         !$acc exit data delete(pr%nrtend_TAU)
+         !$acc exit data copyout(pr%nrtend_TAU)
       end if
       if (allocated(pr%gmnnn_lmnnn_TAU)) then
-         !$acc exit data delete(pr%gmnnn_lmnnn_TAU)
+         !$acc exit data copyout(pr%gmnnn_lmnnn_TAU)
       end if
       if (allocated(pr%ML_fixer)) then
-         !$acc exit data delete(pr%ML_fixer)
+         !$acc exit data copyout(pr%ML_fixer)
       end if
       if (allocated(pr%QC_fixer)) then
-         !$acc exit data delete(pr%QC_fixer)
+         !$acc exit data copyout(pr%QC_fixer)
       end if
       if (allocated(pr%NC_fixer)) then
-         !$acc exit data delete(pr%NC_fixer)
+         !$acc exit data copyout(pr%NC_fixer)
       end if
       if (allocated(pr%QR_fixer)) then
-         !$acc exit data delete(pr%QR_fixer)
+         !$acc exit data copyout(pr%QR_fixer)
       end if
       if (allocated(pr%NR_fixer)) then
-         !$acc exit data delete(pr%NR_fixer)
+         !$acc exit data copyout(pr%NR_fixer)
       end if
       !$acc exit data delete(pr)
 
-   end subroutine proc_rates_device_delete
+   end subroutine proc_rates_device_copyout
 
 end module micro_pumas_diags
