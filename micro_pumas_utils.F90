@@ -1696,10 +1696,10 @@ subroutine contact_freezing (microp_uniform, t, p, rndst, nacon, &
 
   integer  :: i, j
 
-  !$acc data create (nslip,ndfaer)
-
+  ! nslip and ndfaer hold one column's dust-bin values: private to each
+  ! thread (a shared device copy is a race between columns).
   !$acc parallel vector_length(VLENS) default(present)
-  !$acc loop gang vector
+  !$acc loop gang vector private(nslip, ndfaer)
   do i = 1,vlen
      if (qcic(i) >= qsmall .and. t(i) < 269.15_r8) then
         if (microp_uniform) then
@@ -1734,7 +1734,6 @@ subroutine contact_freezing (microp_uniform, t, p, rndst, nacon, &
   end do
   !$acc end parallel
 
-  !$acc end data
 end subroutine contact_freezing
 
 ! snow self-aggregation from passarelli, 1978, used by reisner, 1998
